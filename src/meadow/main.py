@@ -49,23 +49,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.print_help()
         return 0
 
-    if args.command == "simulate":
-        config = SimulationConfig(
-            width=args.width,
-            height=args.height,
-            weather_seed=args.seed,
-        )
-        snapshot = Simulation(config).run(args.ticks)
-        output: Path = args.output
-        try:
-            output.write_text(f"{snapshot.to_json()}\n", encoding="utf-8")
-        except OSError as error:
-            parser.error(f"cannot write snapshot to {output}: {error}")
-        print(output)
-        return 0
-
-    parser.error(f"unknown command: {args.command}")
-    return 2
+    config = SimulationConfig(width=args.width, height=args.height, weather_seed=args.seed)
+    snapshot = Simulation(config).run(args.ticks)
+    output: Path = args.output
+    try:
+        output.write_text(f"{snapshot.to_json()}\n", encoding="utf-8")
+    except OSError as error:
+        parser.error(f"cannot write snapshot to {output}: {error}")
+    print(output)
+    return 0
 
 
 if __name__ == "__main__":
