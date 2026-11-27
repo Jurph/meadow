@@ -8,6 +8,8 @@ Key behaviors tested:
 - Full pipeline runs cleanly with growth execution
 """
 
+from dataclasses import replace
+
 from meadow.flow import FlowPhase
 from meadow.growth import GrowthPhase
 from meadow.hex import Axial, HexCell, HexGrid, surface
@@ -22,9 +24,11 @@ from meadow.weather import WeatherPhase
 from meadow.world import TurnContext
 from meadow.world_state import WorldState
 
-# Root-focused tests allocate all assimilate to roots so one complete construction
-# cost can be paid as soon as water, minerals, and assimilate are available.
-_ROOT_GROWTH_ALLOC = dict(alloc_root=1.0, alloc_leaf=0.0, alloc_stem=0.0, alloc_reproduce=0.0)
+
+def _root_growth_traits(**changes: float) -> TraitBundle:
+    """Traits spending all assimilate on roots, so one root cost is payable once reserves allow."""
+    roots_only = TraitBundle(alloc_root=1.0, alloc_leaf=0.0, alloc_stem=0.0, alloc_reproduce=0.0)
+    return replace(roots_only, **changes)
 
 
 def _build_phase4_pipeline(
@@ -53,7 +57,8 @@ class TestPhase4Integration:
         grid = HexGrid(10, 10)
         ws = WorldState(grid)
         pop = PlantPopulation()
-        plant = pop.register(home=HexCell(5, 5, 0), traits=TraitBundle(**_ROOT_GROWTH_ALLOC))
+        plant = pop.register(home=HexCell(5, 5, 0), traits=_root_growth_traits())
+        assert plant.body is not None
         pipeline = _build_phase4_pipeline(pop, grid, rainfall=10.0)
         _seed_nutrients(ws, 100.0)
 
@@ -67,8 +72,9 @@ class TestPhase4Integration:
         grid = HexGrid(10, 10)
         ws = WorldState(grid)
         pop = PlantPopulation()
-        traits = TraitBundle(gravitropism_weight=2.0, hydrotropism_weight=0.0, **_ROOT_GROWTH_ALLOC)
+        traits = _root_growth_traits(gravitropism_weight=2.0, hydrotropism_weight=0.0)
         plant = pop.register(home=HexCell(5, 5, 0), traits=traits)
+        assert plant.body is not None
         pipeline = _build_phase4_pipeline(pop, grid, rainfall=10.0)
         _seed_nutrients(ws, 100.0)
 
@@ -82,8 +88,9 @@ class TestPhase4Integration:
         grid = HexGrid(10, 10)
         ws = WorldState(grid)
         pop = PlantPopulation()
-        traits = TraitBundle(gravitropism_weight=0.0, hydrotropism_weight=2.0, **_ROOT_GROWTH_ALLOC)
+        traits = _root_growth_traits(gravitropism_weight=0.0, hydrotropism_weight=2.0)
         plant = pop.register(home=HexCell(5, 5, 0), traits=traits)
+        assert plant.body is not None
         _seed_nutrients(ws, 50.0)
 
         # Bias moisture east of home so roots can reach high moisture in one step;
@@ -102,13 +109,9 @@ class TestPhase4Integration:
         grid = HexGrid(10, 10)
         ws = WorldState(grid)
         pop = PlantPopulation()
-        traits = TraitBundle(
-            branch_probability=1.0,
-            branch_spacing=1.0,
-            basal_length=0.0,
-            **_ROOT_GROWTH_ALLOC,
-        )
+        traits = _root_growth_traits(branch_probability=1.0, branch_spacing=1.0, basal_length=0.0)
         plant = pop.register(home=HexCell(5, 5, 0), traits=traits)
+        assert plant.body is not None
         # Seed assimilate makes a primary and lateral root affordable once uptake runs.
         plant.reserves.credit(ResourceVector(assimilate=2.0))
         pipeline = _build_phase4_pipeline(pop, grid, rainfall=20.0)
@@ -134,7 +137,8 @@ class TestPhase4Integration:
         grid = HexGrid(10, 10)
         ws = WorldState(grid)
         pop = PlantPopulation()
-        plant = pop.register(home=HexCell(5, 5, 0), traits=TraitBundle(**_ROOT_GROWTH_ALLOC))
+        plant = pop.register(home=HexCell(5, 5, 0), traits=_root_growth_traits())
+        assert plant.body is not None
         pipeline = _build_phase4_pipeline(pop, grid, rainfall=10.0)
         _seed_nutrients(ws, 100.0)
 

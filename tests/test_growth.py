@@ -242,6 +242,7 @@ class TestOrganConstruction:
         ]
         assert len(attached_leaves) == 1
         leaf = attached_leaves[0]
+        assert leaf.attachment_segment_id is not None
         segment = plant.body.graph.segments[leaf.attachment_segment_id]
         assert leaf.cell == segment.end
         assert plant.balance_sheet is not None

@@ -18,6 +18,7 @@ class TestValueTypes:
     def test_phase_result_stores_diagnostics(self):
         r = PhaseResult(phase_name="FLOW", diagnostics={"total_water": 100.0})
         assert r.phase_name == "FLOW"
+        assert r.diagnostics is not None
         assert r.diagnostics["total_water"] == 100.0
 
     def test_phase_result_diagnostics_default_none(self):
