@@ -43,7 +43,7 @@ The first end-to-end debug terrarium now works:
 - the debug overlay reports reserves, allocation, potential/actual uptake and photosynthesis,
   proposed/completed construction, complete cost vectors, and limiting factors
 
-For the domain vocabulary, read [`CONTEXT.md`](CONTEXT.md). The target resource economy,
+For the domain vocabulary, read [`GLOSSARY.md`](GLOSSARY.md). The target resource economy,
 competition rules, graph transport, and accounting invariants are specified in the
 [`Plant Functional Model`](docs/plant-functional-model.md). For implementation order, start with
 [`TODO.md`](TODO.md).

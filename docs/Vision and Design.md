@@ -5,7 +5,7 @@ Tiny green plants sprouting on a dense hex mesh of green, struggling when there'
 # Systems
 
 The central interaction is between spatial environmental cells and plants represented as connected
-organ graphs. The detailed terms and rules live in [`CONTEXT.md`](../CONTEXT.md) and the
+organ graphs. The detailed terms and rules live in [`GLOSSARY.md`](../GLOSSARY.md) and the
 [`Plant Functional Model`](plant-functional-model.md).
 
 **Plants** place root segments in soil, stem segments through their structure, and leaf organs in
