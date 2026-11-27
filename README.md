@@ -55,7 +55,7 @@ The simulation core requires Python 3.11 or newer; the visual client requires Go
 With [uv](https://docs.astral.sh/uv/):
 
 ```bash
-uv sync --extra dev
+uv sync
 ```
 
 With pip:
@@ -63,7 +63,7 @@ With pip:
 ```bash
 python -m venv .venv
 source .venv/bin/activate    # Windows: .venv\Scripts\activate
-pip install -e .[dev]
+pip install -e . --group dev    # pip 25.1+
 ```
 
 ## Run the integrated demo
@@ -87,10 +87,10 @@ runs immediately after checkout.
 ## Standard verification commands
 
 ```bash
-uv run --extra dev pytest
-uv run --extra dev ruff check
-uv run --extra dev ruff format --check
-uv run --extra dev mypy src
+uv run pytest
+uv run ruff check
+uv run ruff format --check
+uv run mypy src
 ```
 
 ## CI and coverage

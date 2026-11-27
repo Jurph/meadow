@@ -12,7 +12,7 @@ jobs:
             python -m venv .venv
             . .venv/bin/activate
             pip install --upgrade pip
-            pip install -e .[dev]
+            pip install -e . --group dev
       - run:
           name: Run tests with coverage
           command: |

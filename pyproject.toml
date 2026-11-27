@@ -13,7 +13,7 @@ dependencies = ["numpy>=2.0"]
 [project.scripts]
 meadow = "meadow.main:main"
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     "mypy>=1.18.0",
     "pytest>=8.4.0",
@@ -30,9 +30,6 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
-
-[tool.uv]
-package = true
 
 [tool.ruff]
 line-length = 100
