@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import random
 
-from meadow.hex import HexGrid, neighbors_3d
+from meadow.hex import HexCell, HexGrid, neighbors_3d
 from meadow.metabolism import allocate_assimilate, compute_light_limited_assimilation
 from meadow.phases import PhaseName
 from meadow.plant import Plant, PlantPopulation
@@ -63,12 +63,11 @@ def _fund_assimilate_allocation(plant: Plant) -> None:
 def _pay_construction(
     plant: Plant,
     category: str,
-    organ_type: str,
     cost: ResourceVector,
     sheet: PlantBalanceSheet,
 ) -> bool:
     """Pay one complete organ cost from its persistent budget and reserves."""
-    sheet.record_construction_proposal(cost, organ_type=organ_type)
+    sheet.record_construction_proposal(cost, organ_type=category)
     allocation = plant.assimilate_allocation
     if allocation.available(category) + RESOURCE_EPSILON < cost.assimilate:
         sheet.record_construction_blocked(f"{category}_allocation")
@@ -83,7 +82,7 @@ def _pay_construction(
         raise RuntimeError("affordable construction cost could not be spent")
     if not allocation.try_spend(category, cost.assimilate):
         raise RuntimeError("funded construction allocation could not be spent")
-    sheet.record_construction(cost, organ_type=organ_type)
+    sheet.record_construction(cost, organ_type=category)
     return True
 
 
@@ -91,28 +90,54 @@ def _has_leaf_at_attachment(graph: PlantGraph, segment_id: int) -> bool:
     return any(leaf.attachment_segment_id == segment_id for leaf in graph.leaves.values())
 
 
-def _try_attach_leaf(
+def _attach_leaf(
     plant: Plant,
-    tip: GrowthTip,
+    graph: PlantGraph,
+    segment_id: int,
+    cell: HexCell,
     sheet: PlantBalanceSheet,
 ) -> ResourceVector:
-    if (
-        plant.body is None
-        or tip.segment_type != SegmentType.STEM
-        or tip.segment_id < 0
-        or _has_leaf_at_attachment(plant.body.graph, tip.segment_id)
-    ):
-        return ResourceVector()
-
+    """Pay for and attach one leaf to a stem segment end; return the cost paid."""
     cost = plant.traits.leaf_construction_cost
-    if not _pay_construction(plant, "leaf", "leaf", cost, sheet):
+    if not _pay_construction(plant, "leaf", cost, sheet):
         return ResourceVector()
-    plant.body.graph.add_leaf(
-        tip.segment_id,
-        tip.cell,
-        area=plant.traits.effective_leaf_area,
-    )
+    graph.add_leaf(segment_id, cell, area=plant.traits.effective_leaf_area)
     return cost
+
+
+def _add_growth(
+    plant: Plant,
+    graph: PlantGraph,
+    tip: GrowthTip,
+    cell: HexCell,
+    *,
+    parent_id: int | None,
+    order: int,
+    length: float,
+    sheet: PlantBalanceSheet,
+) -> tuple[GrowthTip, ResourceVector]:
+    """Add an already-paid segment from *tip* to *cell* plus its new tip.
+
+    Stem segments also try to attach a leaf; returns the new tip and the leaf cost paid.
+    """
+    segment = graph.add_segment(
+        parent_id=parent_id,
+        start=tip.cell,
+        end=cell,
+        segment_type=tip.segment_type,
+        order=order,
+        accumulated_length=length,
+    )
+    new_tip = GrowthTip(
+        segment_id=segment.id,
+        cell=cell,
+        segment_type=tip.segment_type,
+        order=order,
+        accumulated_length=length,
+    )
+    if tip.segment_type != SegmentType.STEM:
+        return new_tip, ResourceVector()
+    return new_tip, _attach_leaf(plant, graph, segment.id, cell, sheet)
 
 
 def _grow_tips(
@@ -132,7 +157,13 @@ def _grow_tips(
     tips_to_keep: list[GrowthTip] = []
 
     for tip in graph.tips:
-        spent = spent + _try_attach_leaf(plant, tip, sheet)
+        # Retry leaves that earlier ticks could not afford.
+        if (
+            tip.segment_type == SegmentType.STEM
+            and tip.segment_id >= 0
+            and not _has_leaf_at_attachment(graph, tip.segment_id)
+        ):
+            spent = spent + _attach_leaf(plant, graph, tip.segment_id, tip.cell, sheet)
         is_root = tip.segment_type == SegmentType.ROOT
         if tip.accumulated_length >= plant.traits.max_root_length and is_root:
             continue
@@ -151,60 +182,27 @@ def _grow_tips(
             gravity_weight=plant.traits.gravitropism_weight,
             hydro_weight=plant.traits.hydrotropism_weight,
         )
-        if not ranked:
-            sheet.record_construction_blocked("space")
-            tips_to_keep.append(tip)
-            continue
-
         category = "root" if is_root else "stem"
-        organ_type = category
         cost = (
             plant.traits.root_construction_cost if is_root else plant.traits.stem_construction_cost
         )
-        if not _pay_construction(
-            plant,
-            category,
-            organ_type,
-            cost,
-            sheet,
-        ):
+        if not _pay_construction(plant, category, cost, sheet):
             tips_to_keep.append(tip)
             continue
 
         best_cell = ranked[0][0]
-        segment = graph.add_segment(
+        new_tip, leaf_cost = _add_growth(
+            plant,
+            graph,
+            tip,
+            best_cell,
             parent_id=None if tip.segment_id < 0 else tip.segment_id,
-            start=tip.cell,
-            end=best_cell,
-            segment_type=tip.segment_type,
             order=tip.order,
-            accumulated_length=tip.accumulated_length + 1.0,
-        )
-        new_tip = GrowthTip(
-            segment_id=segment.id,
-            cell=best_cell,
-            segment_type=tip.segment_type,
-            order=tip.order,
-            accumulated_length=tip.accumulated_length + 1.0,
+            length=tip.accumulated_length + 1.0,
+            sheet=sheet,
         )
         new_tips.append(new_tip)
-        spent = spent + cost
-
-        if not is_root:
-            leaf_cost = plant.traits.leaf_construction_cost
-            if _pay_construction(
-                plant,
-                "leaf",
-                "leaf",
-                leaf_cost,
-                sheet,
-            ):
-                graph.add_leaf(
-                    segment.id,
-                    best_cell,
-                    area=plant.traits.effective_leaf_area,
-                )
-                spent = spent + leaf_cost
+        spent = spent + cost + leaf_cost
 
         if not _should_branch(new_tip, plant, rng):
             continue
@@ -221,49 +219,21 @@ def _grow_tips(
             gravity_weight=plant.traits.gravitropism_weight * 0.5,
             hydro_weight=plant.traits.hydrotropism_weight,
         )
-        if not lateral_ranked or not _pay_construction(
-            plant,
-            category,
-            organ_type,
-            cost,
-            sheet,
-        ):
+        if not _pay_construction(plant, category, cost, sheet):
             continue
 
-        lateral_cell = lateral_ranked[0][0]
-        lateral_segment = graph.add_segment(
-            parent_id=segment.id,
-            start=tip.cell,
-            end=lateral_cell,
-            segment_type=tip.segment_type,
+        lateral_tip, leaf_cost = _add_growth(
+            plant,
+            graph,
+            tip,
+            lateral_ranked[0][0],
+            parent_id=new_tip.segment_id,
             order=tip.order + 1,
-            accumulated_length=1.0,
+            length=1.0,
+            sheet=sheet,
         )
-        new_tips.append(
-            GrowthTip(
-                segment_id=lateral_segment.id,
-                cell=lateral_cell,
-                segment_type=tip.segment_type,
-                order=tip.order + 1,
-                accumulated_length=1.0,
-            )
-        )
-        spent = spent + cost
-        if not is_root:
-            leaf_cost = plant.traits.leaf_construction_cost
-            if _pay_construction(
-                plant,
-                "leaf",
-                "leaf",
-                leaf_cost,
-                sheet,
-            ):
-                graph.add_leaf(
-                    lateral_segment.id,
-                    lateral_cell,
-                    area=plant.traits.effective_leaf_area,
-                )
-                spent = spent + leaf_cost
+        new_tips.append(lateral_tip)
+        spent = spent + cost + leaf_cost
 
     graph._tips = tips_to_keep + new_tips
     return spent
