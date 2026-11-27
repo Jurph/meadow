@@ -32,7 +32,7 @@ def test_simulate_command_writes_renderer_snapshot(tmp_path: Path, capsys) -> No
     assert result == 0
     assert capsys.readouterr().out.strip() == str(output)
     payload = json.loads(output.read_text(encoding="utf-8"))
-    assert payload["schema_version"] == 2
+    assert payload["schema_version"] == 3
     assert payload["tick"] == 10
     assert payload["world"]["width"] == 7
     assert payload["world"]["height"] == 7

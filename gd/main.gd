@@ -2,19 +2,14 @@ extends Node3D
 ## Meadow entry: load a Python snapshot, render it, and show diagnostics.
 
 const SNAPSHOT_PATH := "res://data/demo-snapshot.json"
-const EXPECTED_SCHEMA_VERSION := 2
-const EXPECTED_SIM_API_VERSION := 2
+const EXPECTED_SCHEMA_VERSION := 3
 const SnapshotRenderer = preload("res://gd/snapshot_renderer.gd")
 const SnapshotLoader = preload("res://gd/snapshot_loader.gd")
 
 
 func _ready() -> void:
 	_setup_sky()
-	var snapshot := SnapshotLoader.load_snapshot(
-		SNAPSHOT_PATH,
-		EXPECTED_SCHEMA_VERSION,
-		EXPECTED_SIM_API_VERSION,
-	)
+	var snapshot := SnapshotLoader.load_snapshot(SNAPSHOT_PATH, EXPECTED_SCHEMA_VERSION)
 	if snapshot.is_empty():
 		return
 

@@ -10,8 +10,7 @@ def test_ten_tick_simulation_returns_deterministic_render_snapshot() -> None:
     second = Simulation(config).run(10)
 
     assert first == second
-    assert first.schema_version == 2
-    assert first.sim_api_version == 2
+    assert first.schema_version == 3
     assert first.tick == 10
     assert first.world.width == 7
     assert first.world.height == 7

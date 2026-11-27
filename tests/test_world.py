@@ -1,12 +1,7 @@
 """Tests for world contracts and value types."""
 
 from meadow.hex import Axial, HexCell
-from meadow.world import (
-    SIM_API_VERSION,
-    PhaseResult,
-    TurnContext,
-    WorldView,
-)
+from meadow.world import PhaseResult, TurnContext, WorldView
 
 
 class TestValueTypes:
@@ -24,12 +19,6 @@ class TestValueTypes:
     def test_phase_result_diagnostics_default_none(self):
         r = PhaseResult(phase_name="LIGHT")
         assert r.diagnostics is None
-
-
-class TestSIMAPIVersion:
-    def test_version_is_positive_integer(self):
-        assert isinstance(SIM_API_VERSION, int)
-        assert SIM_API_VERSION >= 1
 
 
 class TestProtocolsAreRuntimeCheckable:

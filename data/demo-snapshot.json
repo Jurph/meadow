@@ -492,8 +492,7 @@
       }
     }
   ],
-  "schema_version": 2,
-  "sim_api_version": 2,
+  "schema_version": 3,
   "tick": 10,
   "tiles": [
     {

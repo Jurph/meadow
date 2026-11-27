@@ -125,7 +125,7 @@ No plant code reaches into global numpy arrays directly.
 - **`TurnContext`:** read-only view of tick index, weather draw, and config.
 - **`PhaseResult`:** optional accumulation of diagnostics for tests (e.g. total water mass before/after flow).
 
-**Versioning:** When contracts change, bump a **`SIM_API_VERSION`** constant or use a small changelog in code comments so saves/replays do not silently diverge later.
+**Versioning:** When contracts change, bump **`SNAPSHOT_SCHEMA_VERSION`** (checked by the Godot loader) so saves/replays do not silently diverge later.
 
 ---
 

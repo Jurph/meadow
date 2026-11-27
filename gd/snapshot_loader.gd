@@ -4,11 +4,7 @@ extends RefCounted
 const RECONCILIATION_TOLERANCE := 1e-9
 
 
-static func load_snapshot(
-	path: String,
-	expected_schema_version: int,
-	expected_sim_api_version: int,
-) -> Dictionary:
+static func load_snapshot(path: String, expected_schema_version: int) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		push_error("Meadow snapshot not found: %s" % path)
 		return {}
@@ -34,26 +30,15 @@ static func load_snapshot(
 		return {}
 
 	var snapshot := parser.data as Dictionary
-	var validation_error := _validate_snapshot(
-		snapshot,
-		expected_schema_version,
-		expected_sim_api_version,
-	)
+	var validation_error := _validate_snapshot(snapshot, expected_schema_version)
 	if not validation_error.is_empty():
 		push_error("Invalid Meadow snapshot: %s" % validation_error)
 		return {}
 	return snapshot
 
 
-static func _validate_snapshot(
-	snapshot: Dictionary,
-	expected_schema_version: int,
-	expected_sim_api_version: int,
-) -> String:
+static func _validate_snapshot(snapshot: Dictionary, expected_schema_version: int) -> String:
 	var error := _version_error(snapshot, "schema_version", expected_schema_version)
-	if not error.is_empty():
-		return error
-	error = _version_error(snapshot, "sim_api_version", expected_sim_api_version)
 	if not error.is_empty():
 		return error
 	error = _integral_fields_error(snapshot, ["tick"], "snapshot")

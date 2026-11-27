@@ -14,10 +14,10 @@ from meadow.resources import (
     ResourceFlux,
     ResourceVector,
 )
-from meadow.world import SIM_API_VERSION
 from meadow.world_state import WorldState
 
-SNAPSHOT_SCHEMA_VERSION = 2
+# Bump whenever the snapshot's shape or meaning changes; the Godot loader checks it.
+SNAPSHOT_SCHEMA_VERSION = 3
 
 
 @dataclass(frozen=True)
@@ -231,7 +231,6 @@ class PlantSnapshot:
 @dataclass(frozen=True)
 class WorldSnapshot:
     schema_version: int
-    sim_api_version: int
     tick: int
     world: WorldShape
     tiles: tuple[TileSnapshot, ...]
@@ -334,7 +333,6 @@ def build_world_snapshot(
 
     return WorldSnapshot(
         schema_version=SNAPSHOT_SCHEMA_VERSION,
-        sim_api_version=SIM_API_VERSION,
         tick=tick,
         world=WorldShape(
             width=grid.width,
