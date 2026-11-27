@@ -14,12 +14,6 @@ def compute_light_limited_assimilation(*, light: float, leaf_area: float) -> flo
     return light * leaf_area / LEAF_AREA_UNIT
 
 
-def compute_photosynthesis(*, water: float, light: float, leaf_area: float) -> float:
-    """Return actual assimilate constrained by light capture and delivered water."""
-    potential = compute_light_limited_assimilation(light=light, leaf_area=leaf_area)
-    return min(max(water, 0.0), potential)
-
-
 def allocate_assimilate(assimilate: float, traits: TraitBundle) -> dict[str, float]:
     """Split spendable assimilate into organ and reproduction budgets."""
     total_weight = (

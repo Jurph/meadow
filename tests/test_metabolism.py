@@ -6,32 +6,20 @@ from meadow.metabolism import (
     LEAF_AREA_UNIT,
     allocate_assimilate,
     compute_light_limited_assimilation,
-    compute_photosynthesis,
 )
 from meadow.plant import TraitBundle
 
 
-class TestPhotosynthesis:
-    def test_limited_by_water(self):
-        result = compute_photosynthesis(water=0.5, light=1.0, leaf_area=200.0)
-        assert result == pytest.approx(0.5)
-
-    def test_limited_by_effective_light(self):
-        result = compute_photosynthesis(water=10.0, light=1.0, leaf_area=50.0)
-        assert result == pytest.approx(1.0 * 50.0 / LEAF_AREA_UNIT)
-
-    def test_potential_is_independent_of_water(self):
+class TestLightLimitedAssimilation:
+    def test_scales_with_light_and_leaf_area(self):
         potential = compute_light_limited_assimilation(light=2.0, leaf_area=50.0)
-        assert potential == pytest.approx(1.0)
-
-    def test_zero_water_produces_nothing(self):
-        assert compute_photosynthesis(water=0.0, light=1.0, leaf_area=100.0) == 0.0
+        assert potential == pytest.approx(2.0 * 50.0 / LEAF_AREA_UNIT)
 
     def test_zero_light_produces_nothing(self):
-        assert compute_photosynthesis(water=5.0, light=0.0, leaf_area=100.0) == 0.0
+        assert compute_light_limited_assimilation(light=0.0, leaf_area=100.0) == 0.0
 
     def test_zero_leaf_area_produces_nothing(self):
-        assert compute_photosynthesis(water=5.0, light=1.0, leaf_area=0.0) == 0.0
+        assert compute_light_limited_assimilation(light=1.0, leaf_area=0.0) == 0.0
 
 
 class TestAllocateAssimilate:
