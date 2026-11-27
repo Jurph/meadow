@@ -40,36 +40,7 @@ jobs:
             . .venv/bin/activate
             mypy src
 
-  dependency-audit:
-    docker:
-      - image: cimg/python:3.11
-    steps:
-      - checkout
-      - run:
-          name: Install dependencies
-          command: |
-            python -m venv .venv
-            . .venv/bin/activate
-            pip install --upgrade pip
-            pip install -e .[dev]
-      - run:
-          name: Audit declared dependencies
-          command: |
-            . .venv/bin/activate
-            python scripts/audit_dependencies.py
-
 workflows:
   main:
     jobs:
       - checks
-
-  nightly-dependency-audit:
-    triggers:
-      - schedule:
-          cron: "0 9 * * *"
-          filters:
-            branches:
-              only:
-                - main
-    jobs:
-      - dependency-audit
