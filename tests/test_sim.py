@@ -3,7 +3,7 @@
 import pytest
 
 from meadow.hex import Axial, HexCell, HexGrid
-from meadow.phases import PHASE_ORDER, NoOpPhase, PhaseName
+from meadow.phases import NoOpPhase, PhaseName
 from meadow.sim import TurnPipeline
 from meadow.world import TurnContext
 
@@ -47,14 +47,14 @@ class TestTurnPipeline:
         pipeline = TurnPipeline(_all_noop_phases())
         ctx = TurnContext(tick=0, weather_seed=1)
         results = pipeline.run_tick(StubView(), StubMutator(), ctx)
-        assert len(results) == len(PHASE_ORDER)
+        assert len(results) == len(PhaseName)
 
     def test_run_tick_executes_phases_in_order(self):
         pipeline = TurnPipeline(_all_noop_phases())
         ctx = TurnContext(tick=0, weather_seed=1)
         results = pipeline.run_tick(StubView(), StubMutator(), ctx)
         result_names = [r.phase_name for r in results]
-        expected_names = [p.name for p in PHASE_ORDER]
+        expected_names = [p.name for p in PhaseName]
         assert result_names == expected_names
 
     def test_tick_index_passes_through(self):
@@ -77,7 +77,7 @@ class TestIntegration:
         mutator = StubMutator()
         results = pipeline.run_tick(view, mutator, ctx)
 
-        assert len(results) == len(PHASE_ORDER)
+        assert len(results) == len(PhaseName)
         for result in results:
             assert result.phase_name in {p.name for p in PhaseName}
             assert result.diagnostics is None
@@ -90,4 +90,4 @@ class TestIntegration:
         for tick in range(5):
             ctx = TurnContext(tick=tick, weather_seed=tick)
             results = pipeline.run_tick(view, mutator, ctx)
-            assert len(results) == len(PHASE_ORDER)
+            assert len(results) == len(PhaseName)

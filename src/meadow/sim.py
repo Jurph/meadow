@@ -11,7 +11,7 @@ from meadow.flow import FlowPhase
 from meadow.growth import GrowthPhase
 from meadow.hex import HexCell, HexGrid, surface
 from meadow.light import LightPhase
-from meadow.phases import PHASE_ORDER, NoOpPhase, Phase, PhaseName
+from meadow.phases import NoOpPhase, Phase, PhaseName
 from meadow.plant import PlantPopulation, TraitBundle
 from meadow.snapshot import WorldSnapshot, build_world_snapshot
 from meadow.uptake import UptakePhase
@@ -36,10 +36,10 @@ class SimulationConfig:
 
 
 class TurnPipeline:
-    """Executes registered phases in PHASE_ORDER sequence."""
+    """Executes one phase per PhaseName, in declaration order."""
 
     def __init__(self, phases: dict[PhaseName, Phase]) -> None:
-        missing = set(PHASE_ORDER) - set(phases.keys())
+        missing = set(PhaseName) - set(phases.keys())
         if missing:
             raise ValueError(f"Missing phases: {missing}")
         self._phases = phases
@@ -48,7 +48,7 @@ class TurnPipeline:
         self, view: WorldView, mutator: WorldMutator, ctx: TurnContext
     ) -> list[PhaseResult]:
         results: list[PhaseResult] = []
-        for phase_name in PHASE_ORDER:
+        for phase_name in PhaseName:
             result = self._phases[phase_name].execute(view, mutator, ctx)
             results.append(result)
         return results

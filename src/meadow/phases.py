@@ -1,7 +1,4 @@
-"""Phase contracts and ordering for the turn pipeline.
-
-Each named phase executes once per tick in PHASE_ORDER sequence.
-"""
+"""Phase contracts and ordering for the turn pipeline."""
 
 from __future__ import annotations
 
@@ -12,22 +9,14 @@ from meadow.world import PhaseResult, TurnContext, WorldMutator, WorldView
 
 
 class PhaseName(Enum):
+    """Tick phases, declared in execution order."""
+
     WEATHER = auto()
     FLOW = auto()
     LIGHT = auto()
     UPTAKE = auto()
     DEPLETION = auto()
     GROWTH = auto()
-
-
-PHASE_ORDER: tuple[PhaseName, ...] = (
-    PhaseName.WEATHER,
-    PhaseName.FLOW,
-    PhaseName.LIGHT,
-    PhaseName.UPTAKE,
-    PhaseName.DEPLETION,
-    PhaseName.GROWTH,
-)
 
 
 @runtime_checkable

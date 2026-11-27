@@ -1,16 +1,13 @@
 """Tests for phase contracts and ordering."""
 
 from meadow.hex import Axial, HexCell
-from meadow.phases import PHASE_ORDER, NoOpPhase, Phase, PhaseName
+from meadow.phases import NoOpPhase, Phase, PhaseName
 from meadow.world import PhaseResult, TurnContext
 
 
 class TestPhaseName:
-    def test_phase_order_has_six_phases(self):
-        assert len(PHASE_ORDER) == 6
-
-    def test_phase_order_matches_vision_doc_sequence(self):
-        names = [p.name for p in PHASE_ORDER]
+    def test_phases_run_in_vision_doc_sequence(self):
+        names = [p.name for p in PhaseName]
         assert names == ["WEATHER", "FLOW", "LIGHT", "UPTAKE", "DEPLETION", "GROWTH"]
 
 
