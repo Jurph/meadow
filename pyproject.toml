@@ -28,7 +28,6 @@ dev = [
 where = ["src"]
 
 [tool.pytest.ini_options]
-addopts = ["-p", "no:cacheprovider"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 
@@ -59,7 +58,7 @@ warn_unused_ignores = true
 strict_equality = true
 
 [tool.pyright]
-include = ["src", "tests", "scripts"]
+include = ["src", "tests"]
 venvPath = "."
 venv = ".venv"
 pythonVersion = "3.11"

@@ -12,10 +12,6 @@ htmlcov/
 # Virtual environments
 .venv/
 venv/
-.uv-cache/
-.uv-python/
-.scratch/
-.tmp/
 
 # Local environment and machine-specific files
 .env

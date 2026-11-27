@@ -50,58 +50,19 @@ competition rules, graph transport, and accounting invariants are specified in t
 
 ## Development setup
 
-The simulation core requires Python 3.11 or newer. Dependencies are defined in
-`pyproject.toml`.
+The simulation core requires Python 3.11 or newer; the visual client requires Godot 4.6 or newer.
 
-The visual client requires Godot 4.6 or newer. Open `project.godot` to render the committed
-Python-generated demo snapshot.
-
-If you are using `uv`:
+With [uv](https://docs.astral.sh/uv/):
 
 ```bash
 uv sync --extra dev
 ```
 
-On Windows, this repo includes wrappers that keep uv's cache and managed Python inside the
-repository instead of relying on user-level AppData paths:
-
-```bat
-.\scripts\uvw.cmd sync --extra dev
-.\scripts\uvw.cmd run --extra dev pytest
-```
-
-The first `sync` may still need normal network access to download Python or wheels. After that,
-the wrapper keeps the repo self-contained.
-For `run`, the wrapper also injects `--locked` so verification commands fail fast if `uv.lock`
-falls behind `pyproject.toml` instead of rewriting the lockfile during a test or lint pass.
-
-The wrapper intentionally does **not** override `TMP` or `TEMP`. On this machine, Python's
-`tempfile.mkdtemp()` and `TemporaryDirectory()` can create Windows directories that immediately
-reject child files and folders. If you need repo-local scratch space, use a normal directory such
-as `.scratch/` created with `Path.mkdir()` and a unique name, not the `tempfile` directory APIs.
-
-If you are using `pip`:
+With pip:
 
 ```bash
 python -m venv .venv
-```
-
-Then activate it:
-
-```bash
-# Linux/macOS
-source .venv/bin/activate
-
-# Windows (PowerShell)
-.venv\Scripts\Activate.ps1
-
-# Windows (cmd.exe)
-.venv\Scripts\activate
-```
-
-Then install the project and development dependencies:
-
-```bash
+source .venv/bin/activate    # Windows: .venv\Scripts\activate
 pip install -e .[dev]
 ```
 
@@ -109,8 +70,8 @@ pip install -e .[dev]
 
 Generate the deterministic ten-tick renderer snapshot:
 
-```bat
-.\scripts\uvw.cmd run --extra dev meadow simulate --width 7 --height 7 --ticks 10 --seed 42 --output data\demo-snapshot.json
+```bash
+uv run meadow simulate --width 7 --height 7 --ticks 10 --seed 42 --output data/demo-snapshot.json
 ```
 
 Then point PowerShell at any Godot 4.6+ executable and launch the project:
@@ -126,10 +87,10 @@ runs immediately after checkout.
 ## Standard verification commands
 
 ```bash
-uv run --locked --extra dev pytest
-uv run --locked --extra dev ruff check --no-cache src tests
-uv run --locked --extra dev ruff format --check src tests
-uv run --locked --extra dev mypy src
+uv run --extra dev pytest
+uv run --extra dev ruff check
+uv run --extra dev ruff format --check
+uv run --extra dev mypy src
 ```
 
 ## CI and coverage
