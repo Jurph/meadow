@@ -89,7 +89,7 @@ class TestPhase4Integration:
         # Bias moisture east of home so roots can reach high moisture in one step;
         # q=7 alone is not a neighbor of (5,5), so include q=6 for a reliable gradient.
         for wet in (Axial(6, 5), Axial(7, 5)):
-            ws.moisture[ws._col_idx(wet.q, wet.r)] = 500.0
+            ws.moisture[ws.column_index(wet.q, wet.r)] = 500.0
 
         pipeline = _build_phase4_pipeline(pop, grid, rainfall=2.0)
         for tick in range(15):

@@ -43,7 +43,7 @@ class TestPhase2Integration:
         grid = HexGrid(8, 8)
         ws = WorldState(grid)
         for h in grid:
-            ws.slope_q[ws._col_idx(h.q, h.r)] = 0.2
+            ws.slope_q[ws.column_index(h.q, h.r)] = 0.2
         pipeline = _build_phase2_pipeline(rainfall=2.0)
 
         expected_added = 2.0 * len(grid)
@@ -55,8 +55,8 @@ class TestPhase2Integration:
         grid = HexGrid(6, 6)
         ws = WorldState(grid)
         for h in grid:
-            ws.slope_q[ws._col_idx(h.q, h.r)] = 0.8
-            ws.slope_r[ws._col_idx(h.q, h.r)] = 0.3
+            ws.slope_q[ws.column_index(h.q, h.r)] = 0.8
+            ws.slope_r[ws.column_index(h.q, h.r)] = 0.3
         pipeline = _build_phase2_pipeline(rainfall=0.1)
 
         for tick in range(20):

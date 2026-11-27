@@ -262,7 +262,7 @@ def build_world_snapshot(
     grid = world.grid
     tiles: list[TileSnapshot] = []
     for column in grid:
-        index = column.q * grid.height + column.r
+        index = world.column_index(column.q, column.r)
         cell = surface(column)
         tiles.append(
             TileSnapshot(

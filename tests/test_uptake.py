@@ -21,8 +21,8 @@ class TestUptakePhase:
         pop = PlantPopulation()
         home = HexCell(2, 2, 0)
         plant = pop.register(home=home, traits=TraitBundle(root_reach=0.5))
-        ws.moisture[ws._col_idx(home.q, home.r)] = 10.0
-        ws.nutrients[ws._col_idx(home.q, home.r)] = 6.0
+        ws.moisture[ws.column_index(home.q, home.r)] = 10.0
+        ws.nutrients[ws.column_index(home.q, home.r)] = 6.0
 
         UptakePhase(pop).execute(ws, TurnContext(tick=0, weather_seed=0))
 
@@ -48,8 +48,8 @@ class TestUptakePhase:
         plant = pop.register(home=home, traits=TraitBundle(root_reach=0.5))
 
         for tick in range(3):
-            ws.moisture[ws._col_idx(home.q, home.r)] = 4.0
-            ws.nutrients[ws._col_idx(home.q, home.r)] = 2.0
+            ws.moisture[ws.column_index(home.q, home.r)] = 4.0
+            ws.nutrients[ws.column_index(home.q, home.r)] = 2.0
             UptakePhase(pop).execute(ws, TurnContext(tick=tick, weather_seed=0))
 
         assert plant.reserves.water == pytest.approx(6.0)

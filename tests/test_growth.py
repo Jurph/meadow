@@ -36,7 +36,7 @@ class TestGrowthPhase:
         home = HexCell(2, 2, 0)
         plant = population.register(home=home)
         _seed_reserves(plant, water=5.0, minerals=5.0, assimilate=0.0)
-        world.light[world._col_idx(home.q, home.r)] = 1.0
+        world.light[world.column_index(home.q, home.r)] = 1.0
 
         GrowthPhase(population).execute(world, TurnContext(tick=0, weather_seed=0))
 
@@ -49,7 +49,7 @@ class TestGrowthPhase:
         home = HexCell(1, 1, 0)
         plant = population.register(home=home)
         _seed_reserves(plant, water=2.0, minerals=2.0, assimilate=0.0)
-        world.light[world._col_idx(home.q, home.r)] = 1.0
+        world.light[world.column_index(home.q, home.r)] = 1.0
 
         GrowthPhase(population).execute(world, TurnContext(tick=0, weather_seed=0))
 

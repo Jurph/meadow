@@ -28,37 +28,37 @@ class WorldState:
         self.slope_r = np.zeros(n, dtype=np.float64)
         self._occupants = np.full(n, _NO_OCCUPANT, dtype=np.int64)
 
-    def _col_idx(self, q: int, r: int) -> int:
+    def column_index(self, q: int, r: int) -> int:
         return q * self.grid.height + r
 
     # --- WorldView ---
 
     def moisture_at(self, h: HexCell) -> float:
-        return float(self.moisture[self._col_idx(h.q, h.r)])
+        return float(self.moisture[self.column_index(h.q, h.r)])
 
     def nutrients_at(self, h: HexCell) -> float:
-        return float(self.nutrients[self._col_idx(h.q, h.r)])
+        return float(self.nutrients[self.column_index(h.q, h.r)])
 
     def light_at(self, h: HexCell) -> float:
-        return float(self.light[self._col_idx(h.q, h.r)])
+        return float(self.light[self.column_index(h.q, h.r)])
 
     def occupant_id_at(self, col: Axial) -> int | None:
-        v = int(self._occupants[self._col_idx(col.q, col.r)])
+        v = int(self._occupants[self.column_index(col.q, col.r)])
         return None if v == _NO_OCCUPANT else v
 
     # --- Writes ---
 
     def apply_flow_delta(self, h: HexCell, moisture_delta: float, nutrient_delta: float) -> None:
-        i = self._col_idx(h.q, h.r)
+        i = self.column_index(h.q, h.r)
         self.moisture[i] += moisture_delta
         self.nutrients[i] += nutrient_delta
 
     def set_light(self, h: HexCell, value: float) -> None:
-        self.light[self._col_idx(h.q, h.r)] = value
+        self.light[self.column_index(h.q, h.r)] = value
 
     def set_occupant(self, col: Axial, plant_id: int | None) -> None:
         v = _NO_OCCUPANT if plant_id is None else plant_id
-        self._occupants[self._col_idx(col.q, col.r)] = v
+        self._occupants[self.column_index(col.q, col.r)] = v
 
     # --- Aggregate queries (for diagnostics / tests) ---
 

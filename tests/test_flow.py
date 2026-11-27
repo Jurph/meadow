@@ -41,7 +41,7 @@ class TestFlowConservation:
         ws = WorldState(grid)
         ws.moisture[:] = 5.0
         for h in grid:
-            i = ws._col_idx(h.q, h.r)
+            i = ws.column_index(h.q, h.r)
             ws.slope_q[i] = 0.3
             ws.slope_r[i] = -0.1
         before = ws.total_moisture()
@@ -56,7 +56,7 @@ class TestFlowConservation:
         ws.nutrients[:] = 2.0
         ws.moisture[:] = 5.0
         for h in grid:
-            ws.slope_q[ws._col_idx(h.q, h.r)] = 0.5
+            ws.slope_q[ws.column_index(h.q, h.r)] = 0.5
         before = ws.total_nutrients()
 
         FlowPhase().execute(ws, TurnContext(tick=0, weather_seed=0))
@@ -78,7 +78,7 @@ class TestFlowBehavior:
         grid = HexGrid(5, 5)
         ws = WorldState(grid)
         center = Axial(2, 2)
-        ci = ws._col_idx(center.q, center.r)
+        ci = ws.column_index(center.q, center.r)
         ws.moisture[ci] = 100.0
         ws.slope_q[ci] = 1.0
 
@@ -92,7 +92,7 @@ class TestFlowBehavior:
         ws = WorldState(grid)
         ws.moisture[:] = 0.1
         for h in grid:
-            ws.slope_q[ws._col_idx(h.q, h.r)] = 1.0
+            ws.slope_q[ws.column_index(h.q, h.r)] = 1.0
 
         for _ in range(10):
             FlowPhase().execute(ws, TurnContext(tick=0, weather_seed=0))
