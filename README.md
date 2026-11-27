@@ -141,13 +141,6 @@ upload lands on `main`.
 The repo still keeps one small GitHub-native workflow for syncing issue labels from
 `.github/labels.json`, because label automation has to run inside GitHub.
 
-If Codecov gets stuck in its half-initialized state during setup, run the helper from the repo
-root:
-
-```bash
-uv run python scripts/bootstrap_codecov.py
-```
-
 ## Contributing
 
 This repo is intentionally early. If you want to help, the best starting points are:
