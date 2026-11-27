@@ -29,7 +29,7 @@ def _build_phase3_pipeline(
             PhaseName.LIGHT: LightPhase(base_sunlight=1.0),
             PhaseName.UPTAKE: UptakePhase(pop),
             PhaseName.DEPLETION: NoOpPhase(PhaseName.DEPLETION),
-            PhaseName.GROWTH: GrowthPhase(pop, grid),
+            PhaseName.GROWTH: GrowthPhase(pop),
         }
     )
 
@@ -49,7 +49,7 @@ class TestPhase3Integration:
         plant = pop.register(home=HexCell(2, 2, 0))
         pipeline = _build_phase3_pipeline(pop, grid)
 
-        pipeline.run_tick(ws, ws, TurnContext(tick=0, weather_seed=0))
+        pipeline.run_tick(ws, TurnContext(tick=0, weather_seed=0))
 
         assert plant.reserves.assimilate > 0.0
 
@@ -61,7 +61,7 @@ class TestPhase3Integration:
         pop.register(home=home, traits=TraitBundle(root_reach=0.5))
         pipeline = _build_phase3_pipeline(pop, grid, rainfall=4.0)
 
-        pipeline.run_tick(ws, ws, TurnContext(tick=0, weather_seed=0))
+        pipeline.run_tick(ws, TurnContext(tick=0, weather_seed=0))
 
         assert ws.moisture_at(home) < 4.0
 
@@ -81,7 +81,7 @@ class TestPhase3Integration:
             ),
         )
         pipe_grass = _build_phase3_pipeline(pop_grass, grid, rainfall=10.0)
-        pipe_grass.run_tick(ws_grass, ws_grass, TurnContext(tick=0, weather_seed=0))
+        pipe_grass.run_tick(ws_grass, TurnContext(tick=0, weather_seed=0))
 
         ws_maple = WorldState(grid)
         _seed_uniform_nutrients(ws_maple, 50.0)
@@ -96,7 +96,7 @@ class TestPhase3Integration:
             ),
         )
         pipe_maple = _build_phase3_pipeline(pop_maple, grid, rainfall=10.0)
-        pipe_maple.run_tick(ws_maple, ws_maple, TurnContext(tick=0, weather_seed=0))
+        pipe_maple.run_tick(ws_maple, TurnContext(tick=0, weather_seed=0))
 
         assert maple.reserves.assimilate > grass.reserves.assimilate
 
@@ -109,7 +109,7 @@ class TestPhase3Integration:
         pipeline = _build_phase3_pipeline(pop, grid)
 
         for tick in range(5):
-            pipeline.run_tick(ws, ws, TurnContext(tick=tick, weather_seed=tick))
+            pipeline.run_tick(ws, TurnContext(tick=tick, weather_seed=tick))
 
         assert plant.balance_sheet is not None
         assert (
@@ -123,5 +123,5 @@ class TestPhase3Integration:
         pop = PlantPopulation()
         pop.register(home=HexCell(2, 2, 0))
         pipeline = _build_phase3_pipeline(pop, grid)
-        results = pipeline.run_tick(ws, ws, TurnContext(tick=0, weather_seed=0))
+        results = pipeline.run_tick(ws, TurnContext(tick=0, weather_seed=0))
         assert len(results) == 6

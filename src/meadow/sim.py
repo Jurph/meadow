@@ -5,6 +5,7 @@ No physics here — just sequencing and validation.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from meadow.flow import FlowPhase
@@ -16,7 +17,7 @@ from meadow.plant import PlantPopulation, TraitBundle
 from meadow.snapshot import WorldSnapshot, build_world_snapshot
 from meadow.uptake import UptakePhase
 from meadow.weather import WeatherPhase
-from meadow.world import PhaseResult, TurnContext, WorldMutator, WorldView
+from meadow.world import PhaseResult, TurnContext
 from meadow.world_state import WorldState
 
 
@@ -38,20 +39,14 @@ class SimulationConfig:
 class TurnPipeline:
     """Executes one phase per PhaseName, in declaration order."""
 
-    def __init__(self, phases: dict[PhaseName, Phase]) -> None:
-        missing = set(PhaseName) - set(phases.keys())
+    def __init__(self, phases: Mapping[PhaseName, Phase]) -> None:
+        missing = set(PhaseName) - set(phases)
         if missing:
             raise ValueError(f"Missing phases: {missing}")
         self._phases = phases
 
-    def run_tick(
-        self, view: WorldView, mutator: WorldMutator, ctx: TurnContext
-    ) -> list[PhaseResult]:
-        results: list[PhaseResult] = []
-        for phase_name in PhaseName:
-            result = self._phases[phase_name].execute(view, mutator, ctx)
-            results.append(result)
-        return results
+    def run_tick(self, world: WorldState, ctx: TurnContext) -> list[PhaseResult]:
+        return [self._phases[name].execute(world, ctx) for name in PhaseName]
 
 
 class Simulation:
@@ -90,7 +85,7 @@ class Simulation:
                 PhaseName.LIGHT: LightPhase(base_sunlight=1.0),
                 PhaseName.UPTAKE: UptakePhase(self._population),
                 PhaseName.DEPLETION: NoOpPhase(PhaseName.DEPLETION),
-                PhaseName.GROWTH: GrowthPhase(self._population, self._grid),
+                PhaseName.GROWTH: GrowthPhase(self._population),
             }
         )
 
@@ -103,7 +98,7 @@ class Simulation:
                 tick=self._tick,
                 weather_seed=self._config.weather_seed,
             )
-            self._pipeline.run_tick(self._world, self._world, context)
+            self._pipeline.run_tick(self._world, context)
             self._tick += 1
         return self.snapshot()
 

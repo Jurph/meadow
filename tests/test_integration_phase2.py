@@ -36,7 +36,7 @@ class TestPhase2Integration:
     def test_full_tick_completes_on_10x10(self):
         ws = WorldState(HexGrid(10, 10))
         pipeline = _build_phase2_pipeline()
-        results = pipeline.run_tick(ws, ws, TurnContext(tick=0, weather_seed=0))
+        results = pipeline.run_tick(ws, TurnContext(tick=0, weather_seed=0))
         assert len(results) == 6
 
     def test_moisture_conservation_across_tick(self):
@@ -47,7 +47,7 @@ class TestPhase2Integration:
         pipeline = _build_phase2_pipeline(rainfall=2.0)
 
         expected_added = 2.0 * len(grid)
-        pipeline.run_tick(ws, ws, TurnContext(tick=0, weather_seed=0))
+        pipeline.run_tick(ws, TurnContext(tick=0, weather_seed=0))
 
         assert ws.total_moisture() == pytest.approx(expected_added)
 
@@ -60,7 +60,7 @@ class TestPhase2Integration:
         pipeline = _build_phase2_pipeline(rainfall=0.1)
 
         for tick in range(20):
-            pipeline.run_tick(ws, ws, TurnContext(tick=tick, weather_seed=tick))
+            pipeline.run_tick(ws, TurnContext(tick=tick, weather_seed=tick))
 
         assert np.all(ws.moisture >= -1e-12)
 
@@ -69,7 +69,7 @@ class TestPhase2Integration:
         ws = WorldState(grid)
         pipeline = _build_phase2_pipeline(sunlight=0.9)
 
-        pipeline.run_tick(ws, ws, TurnContext(tick=0, weather_seed=0))
+        pipeline.run_tick(ws, TurnContext(tick=0, weather_seed=0))
 
         for col in grid:
             assert ws.light_at(surface(col)) == pytest.approx(0.9)
@@ -80,6 +80,6 @@ class TestPhase2Integration:
         pipeline = _build_phase2_pipeline(rainfall=1.0)
 
         for tick in range(5):
-            pipeline.run_tick(ws, ws, TurnContext(tick=tick, weather_seed=tick))
+            pipeline.run_tick(ws, TurnContext(tick=tick, weather_seed=tick))
 
         assert ws.total_moisture() == pytest.approx(5.0 * 25)

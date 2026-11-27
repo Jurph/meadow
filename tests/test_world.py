@@ -5,7 +5,6 @@ from meadow.world import (
     SIM_API_VERSION,
     PhaseResult,
     TurnContext,
-    WorldMutator,
     WorldView,
 )
 
@@ -50,18 +49,3 @@ class TestProtocolsAreRuntimeCheckable:
                 return None
 
         assert isinstance(FakeView(), WorldView)
-
-    def test_world_mutator_is_protocol(self):
-        class FakeMutator:
-            def apply_flow_delta(
-                self, h: HexCell, moisture_delta: float, nutrient_delta: float
-            ) -> None:
-                pass
-
-            def set_light(self, h: HexCell, value: float) -> None:
-                pass
-
-            def set_occupant(self, col: Axial, plant_id: int | None) -> None:
-                pass
-
-        assert isinstance(FakeMutator(), WorldMutator)

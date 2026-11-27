@@ -3,7 +3,7 @@
 import pytest
 
 from meadow.hex import Axial, HexCell, HexGrid
-from meadow.world import WorldMutator, WorldView
+from meadow.world import WorldView
 from meadow.world_state import WorldState
 
 
@@ -11,10 +11,6 @@ class TestWorldStateProtocols:
     def test_satisfies_world_view(self):
         ws = WorldState(HexGrid(3, 3))
         assert isinstance(ws, WorldView)
-
-    def test_satisfies_world_mutator(self):
-        ws = WorldState(HexGrid(3, 3))
-        assert isinstance(ws, WorldMutator)
 
 
 class TestWorldStateReadWrite:

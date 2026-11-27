@@ -27,7 +27,7 @@ def _seed_reserves(
 
 class TestGrowthPhase:
     def test_name_is_growth(self):
-        assert GrowthPhase(PlantPopulation(), HexGrid(1, 1)).name == PhaseName.GROWTH
+        assert GrowthPhase(PlantPopulation()).name == PhaseName.GROWTH
 
     def test_explicit_leaf_produces_assimilate(self):
         grid = HexGrid(5, 5)
@@ -38,11 +38,7 @@ class TestGrowthPhase:
         _seed_reserves(plant, water=5.0, minerals=5.0, assimilate=0.0)
         world.light[world._col_idx(home.q, home.r)] = 1.0
 
-        GrowthPhase(population, grid).execute(
-            world,
-            world,
-            TurnContext(tick=0, weather_seed=0),
-        )
+        GrowthPhase(population).execute(world, TurnContext(tick=0, weather_seed=0))
 
         assert plant.reserves.assimilate > 0.0
 
@@ -55,11 +51,7 @@ class TestGrowthPhase:
         _seed_reserves(plant, water=2.0, minerals=2.0, assimilate=0.0)
         world.light[world._col_idx(home.q, home.r)] = 1.0
 
-        GrowthPhase(population, grid).execute(
-            world,
-            world,
-            TurnContext(tick=0, weather_seed=0),
-        )
+        GrowthPhase(population).execute(world, TurnContext(tick=0, weather_seed=0))
 
         assert plant.reserves.water < 2.0
         assert plant.reserves.minerals == 2.0
@@ -71,11 +63,7 @@ class TestGrowthPhase:
         plant = population.register(home=HexCell(1, 1, 0))
         _seed_reserves(plant, water=10.0, minerals=10.0, assimilate=0.0)
 
-        GrowthPhase(population, grid).execute(
-            world,
-            world,
-            TurnContext(tick=0, weather_seed=0),
-        )
+        GrowthPhase(population).execute(world, TurnContext(tick=0, weather_seed=0))
 
         assert plant.reserves.assimilate == 0.0
         assert plant.balance_sheet is not None
@@ -92,11 +80,7 @@ class TestGrowthPhase:
         )
         _seed_reserves(plant, water=10.0, minerals=10.0, assimilate=0.0)
 
-        GrowthPhase(population, grid).execute(
-            world,
-            world,
-            TurnContext(tick=0, weather_seed=0),
-        )
+        GrowthPhase(population).execute(world, TurnContext(tick=0, weather_seed=0))
 
         assert plant.balance_sheet is not None
         assert plant.balance_sheet.photosynthesis.limiting_factors == {"leaf_area"}
@@ -107,11 +91,7 @@ class TestGrowthPhase:
         population = PlantPopulation()
         plant = population.register()
 
-        GrowthPhase(population, grid).execute(
-            world,
-            world,
-            TurnContext(tick=0, weather_seed=0),
-        )
+        GrowthPhase(population).execute(world, TurnContext(tick=0, weather_seed=0))
 
         assert plant.balance_sheet is not None
         assert plant.balance_sheet.closed
@@ -144,16 +124,8 @@ class TestGrowthPhase:
         )
         _seed_reserves(big, water=50.0, minerals=50.0, assimilate=0.0)
 
-        GrowthPhase(small_population, grid).execute(
-            world,
-            world,
-            TurnContext(tick=0, weather_seed=0),
-        )
-        GrowthPhase(big_population, grid).execute(
-            world,
-            world,
-            TurnContext(tick=0, weather_seed=0),
-        )
+        GrowthPhase(small_population).execute(world, TurnContext(tick=0, weather_seed=0))
+        GrowthPhase(big_population).execute(world, TurnContext(tick=0, weather_seed=0))
 
         assert big.reserves.assimilate > small.reserves.assimilate
 
@@ -165,11 +137,7 @@ class TestGrowthPhase:
         plant = population.register(home=HexCell(1, 1, 0))
         _seed_reserves(plant, water=2.0, minerals=2.0, assimilate=0.0)
 
-        result = GrowthPhase(population, grid).execute(
-            world,
-            world,
-            TurnContext(tick=0, weather_seed=0),
-        )
+        result = GrowthPhase(population).execute(world, TurnContext(tick=0, weather_seed=0))
 
         assert result.phase_name == "GROWTH"
         assert result.diagnostics is not None
@@ -195,11 +163,7 @@ class TestOrganConstruction:
         )
         _seed_reserves(plant, water=10.0, minerals=10.0, assimilate=5.0)
 
-        GrowthPhase(population, grid).execute(
-            world,
-            world,
-            TurnContext(tick=0, weather_seed=42),
-        )
+        GrowthPhase(population).execute(world, TurnContext(tick=0, weather_seed=42))
 
         assert plant.body is not None
         assert len(plant.body.root_cells) > 1
@@ -222,11 +186,7 @@ class TestOrganConstruction:
         _seed_reserves(plant, water=0.0, minerals=0.0, assimilate=5.0)
         before = plant.reserves.snapshot()
 
-        GrowthPhase(population, grid).execute(
-            world,
-            world,
-            TurnContext(tick=0, weather_seed=42),
-        )
+        GrowthPhase(population).execute(world, TurnContext(tick=0, weather_seed=42))
 
         assert plant.body is not None
         assert len(plant.body.graph.segments) == 0
@@ -252,11 +212,7 @@ class TestOrganConstruction:
         )
         _seed_reserves(plant, water=10.0, minerals=10.0, assimilate=10.0)
 
-        GrowthPhase(population, grid).execute(
-            world,
-            world,
-            TurnContext(tick=0, weather_seed=42),
-        )
+        GrowthPhase(population).execute(world, TurnContext(tick=0, weather_seed=42))
 
         assert plant.body is not None
         assert min(cell.z for cell in plant.body.root_cells) < 0
@@ -276,11 +232,7 @@ class TestOrganConstruction:
         )
         _seed_reserves(plant, water=10.0, minerals=10.0, assimilate=10.0)
 
-        GrowthPhase(population, grid).execute(
-            world,
-            world,
-            TurnContext(tick=0, weather_seed=42),
-        )
+        GrowthPhase(population).execute(world, TurnContext(tick=0, weather_seed=42))
 
         assert plant.body is not None
         attached_leaves = [

@@ -37,7 +37,7 @@ def _build_phase4_pipeline(
             PhaseName.LIGHT: LightPhase(base_sunlight=1.0),
             PhaseName.UPTAKE: UptakePhase(pop),
             PhaseName.DEPLETION: NoOpPhase(PhaseName.DEPLETION),
-            PhaseName.GROWTH: GrowthPhase(pop, grid),
+            PhaseName.GROWTH: GrowthPhase(pop),
         }
     )
 
@@ -59,7 +59,7 @@ class TestPhase4Integration:
 
         initial_roots = len(plant.body.root_cells)
         for tick in range(10):
-            pipeline.run_tick(ws, ws, TurnContext(tick=tick, weather_seed=42))
+            pipeline.run_tick(ws, TurnContext(tick=tick, weather_seed=42))
 
         assert len(plant.body.root_cells) > initial_roots
 
@@ -73,7 +73,7 @@ class TestPhase4Integration:
         _seed_nutrients(ws, 100.0)
 
         for tick in range(10):
-            pipeline.run_tick(ws, ws, TurnContext(tick=tick, weather_seed=42))
+            pipeline.run_tick(ws, TurnContext(tick=tick, weather_seed=42))
 
         root_zs = [cell.z for cell in plant.body.root_cells]
         assert min(root_zs) < 0, "Roots should extend underground"
@@ -93,7 +93,7 @@ class TestPhase4Integration:
 
         pipeline = _build_phase4_pipeline(pop, grid, rainfall=2.0)
         for tick in range(15):
-            pipeline.run_tick(ws, ws, TurnContext(tick=tick, weather_seed=42))
+            pipeline.run_tick(ws, TurnContext(tick=tick, weather_seed=42))
 
         root_qs = [cell.q for cell in plant.body.root_cells]
         assert max(root_qs) > 5, "Roots should grow toward the wet columns (q>5)"
@@ -115,7 +115,7 @@ class TestPhase4Integration:
         _seed_nutrients(ws, 200.0)
 
         for tick in range(5):
-            pipeline.run_tick(ws, ws, TurnContext(tick=tick, weather_seed=42))
+            pipeline.run_tick(ws, TurnContext(tick=tick, weather_seed=42))
 
         root_tips = [t for t in plant.body.graph.tips if t.segment_type == SegmentType.ROOT]
         assert len(root_tips) > 1, "Branching should create additional root tips"
@@ -127,7 +127,7 @@ class TestPhase4Integration:
         pop.register(home=HexCell(2, 2, 0))
         _seed_nutrients(ws, 50.0)
         pipeline = _build_phase4_pipeline(pop, grid)
-        results = pipeline.run_tick(ws, ws, TurnContext(tick=0, weather_seed=0))
+        results = pipeline.run_tick(ws, TurnContext(tick=0, weather_seed=0))
         assert len(results) == 6
 
     def test_graph_segments_accumulate(self):
@@ -139,6 +139,6 @@ class TestPhase4Integration:
         _seed_nutrients(ws, 100.0)
 
         for tick in range(10):
-            pipeline.run_tick(ws, ws, TurnContext(tick=tick, weather_seed=42))
+            pipeline.run_tick(ws, TurnContext(tick=tick, weather_seed=42))
 
         assert len(plant.body.graph.segments) > 0, "Graph should have segments after growth"

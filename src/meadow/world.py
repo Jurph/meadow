@@ -1,7 +1,7 @@
-"""World-layer contracts: read/write protocols, turn context, phase results.
+"""World-layer contracts: the plant-facing read surface, turn context, phase results.
 
-Plant code interacts with the world ONLY through WorldView (reads)
-and WorldMutator (writes). Implementations live elsewhere.
+Plant rules (tropisms, uptake) read the world through WorldView. Phases write to
+WorldState directly.
 """
 
 from __future__ import annotations
@@ -32,20 +32,9 @@ class PhaseResult:
 
 @runtime_checkable
 class WorldView(Protocol):
-    """Read surface exposed to plants and phases."""
+    """Read surface exposed to plant rules."""
 
     def moisture_at(self, h: HexCell) -> float: ...
     def nutrients_at(self, h: HexCell) -> float: ...
     def light_at(self, h: HexCell) -> float: ...
     def occupant_id_at(self, col: Axial) -> int | None: ...
-
-
-@runtime_checkable
-class WorldMutator(Protocol):
-    """Write surface scoped to phase execution."""
-
-    def apply_flow_delta(
-        self, h: HexCell, moisture_delta: float, nutrient_delta: float
-    ) -> None: ...
-    def set_light(self, h: HexCell, value: float) -> None: ...
-    def set_occupant(self, col: Axial, plant_id: int | None) -> None: ...

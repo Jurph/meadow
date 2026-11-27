@@ -20,7 +20,7 @@ class TestWeatherPhase:
         phase = WeatherPhase(rainfall_per_tick=2.5)
         ctx = TurnContext(tick=0, weather_seed=0)
 
-        phase.execute(ws, ws, ctx)
+        phase.execute(ws, ctx)
 
         for col in grid:
             assert ws.moisture_at(surface(col)) == pytest.approx(2.5)
@@ -31,7 +31,7 @@ class TestWeatherPhase:
         phase = WeatherPhase(rainfall_per_tick=1.0)
 
         for tick in range(3):
-            phase.execute(ws, ws, TurnContext(tick=tick, weather_seed=tick))
+            phase.execute(ws, TurnContext(tick=tick, weather_seed=tick))
 
         assert ws.total_moisture() == pytest.approx(3.0 * 9)
 
@@ -41,7 +41,7 @@ class TestWeatherPhase:
         phase = WeatherPhase(rainfall_per_tick=0.5)
 
         before = ws.total_moisture()
-        phase.execute(ws, ws, TurnContext(tick=0, weather_seed=0))
+        phase.execute(ws, TurnContext(tick=0, weather_seed=0))
         after = ws.total_moisture()
 
         assert after - before == pytest.approx(0.5 * 25)
@@ -49,7 +49,7 @@ class TestWeatherPhase:
     def test_result_has_diagnostics(self):
         ws = WorldState(HexGrid(2, 2))
         phase = WeatherPhase(rainfall_per_tick=1.0)
-        result = phase.execute(ws, ws, TurnContext(tick=0, weather_seed=0))
+        result = phase.execute(ws, TurnContext(tick=0, weather_seed=0))
 
         assert result.phase_name == "WEATHER"
         assert result.diagnostics is not None

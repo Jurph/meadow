@@ -5,7 +5,8 @@ from __future__ import annotations
 from enum import Enum, auto
 from typing import Protocol, runtime_checkable
 
-from meadow.world import PhaseResult, TurnContext, WorldMutator, WorldView
+from meadow.world import PhaseResult, TurnContext
+from meadow.world_state import WorldState
 
 
 class PhaseName(Enum):
@@ -24,18 +25,14 @@ class Phase(Protocol):
     @property
     def name(self) -> PhaseName: ...
 
-    def execute(self, view: WorldView, mutator: WorldMutator, ctx: TurnContext) -> PhaseResult: ...
+    def execute(self, world: WorldState, ctx: TurnContext) -> PhaseResult: ...
 
 
 class NoOpPhase:
-    """Stub phase that does nothing — placeholder for Phase 1."""
+    """Phase that changes nothing; holds the slot of an unimplemented phase."""
 
     def __init__(self, phase_name: PhaseName) -> None:
-        self._name = phase_name
+        self.name = phase_name
 
-    @property
-    def name(self) -> PhaseName:
-        return self._name
-
-    def execute(self, view: WorldView, mutator: WorldMutator, ctx: TurnContext) -> PhaseResult:
-        return PhaseResult(phase_name=self._name.name)
+    def execute(self, world: WorldState, ctx: TurnContext) -> PhaseResult:
+        return PhaseResult(phase_name=self.name.name)

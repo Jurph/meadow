@@ -24,7 +24,7 @@ class TestUptakePhase:
         ws.moisture[ws._col_idx(home.q, home.r)] = 10.0
         ws.nutrients[ws._col_idx(home.q, home.r)] = 6.0
 
-        UptakePhase(pop).execute(ws, ws, TurnContext(tick=0, weather_seed=0))
+        UptakePhase(pop).execute(ws, TurnContext(tick=0, weather_seed=0))
 
         assert ws.moisture_at(home) == pytest.approx(5.0)
         assert ws.nutrients_at(home) == pytest.approx(3.0)
@@ -38,7 +38,7 @@ class TestUptakePhase:
         ws = WorldState(HexGrid(3, 3))
         pop = PlantPopulation()
         pop.register()
-        UptakePhase(pop).execute(ws, ws, TurnContext(tick=0, weather_seed=0))
+        UptakePhase(pop).execute(ws, TurnContext(tick=0, weather_seed=0))
 
     def test_reserves_accumulate_across_ticks(self):
         grid = HexGrid(3, 3)
@@ -50,7 +50,7 @@ class TestUptakePhase:
         for tick in range(3):
             ws.moisture[ws._col_idx(home.q, home.r)] = 4.0
             ws.nutrients[ws._col_idx(home.q, home.r)] = 2.0
-            UptakePhase(pop).execute(ws, ws, TurnContext(tick=tick, weather_seed=0))
+            UptakePhase(pop).execute(ws, TurnContext(tick=tick, weather_seed=0))
 
         assert plant.reserves.water == pytest.approx(6.0)
         assert plant.reserves.minerals == pytest.approx(3.0)
@@ -61,6 +61,6 @@ class TestUptakePhase:
         pop.register(home=HexCell(1, 1, 0))
         ws.moisture[:] = 5.0
         ws.nutrients[:] = 3.0
-        result = UptakePhase(pop).execute(ws, ws, TurnContext(tick=0, weather_seed=0))
+        result = UptakePhase(pop).execute(ws, TurnContext(tick=0, weather_seed=0))
         assert result.phase_name == "UPTAKE"
         assert result.diagnostics is not None

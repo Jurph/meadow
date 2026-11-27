@@ -9,20 +9,19 @@ from __future__ import annotations
 from meadow.phases import PhaseName
 from meadow.plant import PlantPopulation
 from meadow.resources import ResourceVector
-from meadow.world import PhaseResult, TurnContext, WorldMutator, WorldView
+from meadow.world import PhaseResult, TurnContext
+from meadow.world_state import WorldState
 
 
 class UptakePhase:
     """Transfer locally available soil resources into plant reserves."""
 
+    name = PhaseName.UPTAKE
+
     def __init__(self, population: PlantPopulation) -> None:
         self._pop = population
 
-    @property
-    def name(self) -> PhaseName:
-        return PhaseName.UPTAKE
-
-    def execute(self, view: WorldView, mutator: WorldMutator, ctx: TurnContext) -> PhaseResult:
+    def execute(self, world: WorldState, ctx: TurnContext) -> PhaseResult:
         total_water_taken = 0.0
         total_minerals_taken = 0.0
         for plant in self._pop:
@@ -36,13 +35,13 @@ class UptakePhase:
             potential_minerals = 0.0
             actual_minerals = 0.0
             for cell in plant.body.root_cells:
-                water_available = max(view.moisture_at(cell), 0.0)
-                minerals_available = max(view.nutrients_at(cell), 0.0)
+                water_available = max(world.moisture_at(cell), 0.0)
+                minerals_available = max(world.nutrients_at(cell), 0.0)
                 water_potential = water_available * reach
                 minerals_potential = minerals_available * reach
                 water_taken = min(water_available, water_potential)
                 minerals_taken = min(minerals_available, minerals_potential)
-                mutator.apply_flow_delta(cell, -water_taken, -minerals_taken)
+                world.apply_flow_delta(cell, -water_taken, -minerals_taken)
                 potential_water += water_potential
                 actual_water += water_taken
                 potential_minerals += minerals_potential

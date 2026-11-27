@@ -16,7 +16,7 @@ import numpy as np
 
 from meadow.hex import DIRECTIONS, Axial
 from meadow.phases import PhaseName
-from meadow.world import PhaseResult, TurnContext, WorldMutator, WorldView
+from meadow.world import PhaseResult, TurnContext
 from meadow.world_state import WorldState
 
 
@@ -71,16 +71,12 @@ def _compute_flow_deltas(ws: WorldState) -> tuple[np.ndarray, np.ndarray]:
 class FlowPhase:
     """Redistribute moisture and nutrients according to slope and drainage."""
 
-    @property
-    def name(self) -> PhaseName:
-        return PhaseName.FLOW
+    name = PhaseName.FLOW
 
-    def execute(self, view: WorldView, mutator: WorldMutator, ctx: TurnContext) -> PhaseResult:
-        if not isinstance(mutator, WorldState):
-            raise TypeError("FlowPhase requires a WorldState mutator")
-        m_delta, n_delta = _compute_flow_deltas(mutator)
-        mutator.moisture += m_delta
-        mutator.nutrients += n_delta
+    def execute(self, world: WorldState, ctx: TurnContext) -> PhaseResult:
+        m_delta, n_delta = _compute_flow_deltas(world)
+        world.moisture += m_delta
+        world.nutrients += n_delta
         return PhaseResult(
             phase_name=self.name.name,
             diagnostics={

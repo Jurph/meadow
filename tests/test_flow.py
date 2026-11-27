@@ -19,7 +19,7 @@ class TestFlowPhaseContract:
 
     def test_result_has_diagnostics(self):
         ws = WorldState(HexGrid(3, 3))
-        result = FlowPhase().execute(ws, ws, TurnContext(tick=0, weather_seed=0))
+        result = FlowPhase().execute(ws, TurnContext(tick=0, weather_seed=0))
         assert result.phase_name == "FLOW"
         assert result.diagnostics is not None
 
@@ -32,7 +32,7 @@ class TestFlowConservation:
         ws.moisture[::2] = 10.0
         before = ws.total_moisture()
 
-        FlowPhase().execute(ws, ws, TurnContext(tick=0, weather_seed=0))
+        FlowPhase().execute(ws, TurnContext(tick=0, weather_seed=0))
 
         assert ws.total_moisture() == pytest.approx(before)
 
@@ -46,7 +46,7 @@ class TestFlowConservation:
             ws.slope_r[i] = -0.1
         before = ws.total_moisture()
 
-        FlowPhase().execute(ws, ws, TurnContext(tick=0, weather_seed=0))
+        FlowPhase().execute(ws, TurnContext(tick=0, weather_seed=0))
 
         assert ws.total_moisture() == pytest.approx(before)
 
@@ -59,7 +59,7 @@ class TestFlowConservation:
             ws.slope_q[ws._col_idx(h.q, h.r)] = 0.5
         before = ws.total_nutrients()
 
-        FlowPhase().execute(ws, ws, TurnContext(tick=0, weather_seed=0))
+        FlowPhase().execute(ws, TurnContext(tick=0, weather_seed=0))
 
         assert ws.total_nutrients() == pytest.approx(before)
 
@@ -70,7 +70,7 @@ class TestFlowBehavior:
         ws.moisture[:] = 5.0
         snapshot = ws.moisture.copy()
 
-        FlowPhase().execute(ws, ws, TurnContext(tick=0, weather_seed=0))
+        FlowPhase().execute(ws, TurnContext(tick=0, weather_seed=0))
 
         np.testing.assert_array_almost_equal(ws.moisture, snapshot)
 
@@ -82,7 +82,7 @@ class TestFlowBehavior:
         ws.moisture[ci] = 100.0
         ws.slope_q[ci] = 1.0
 
-        FlowPhase().execute(ws, ws, TurnContext(tick=0, weather_seed=0))
+        FlowPhase().execute(ws, TurnContext(tick=0, weather_seed=0))
 
         assert ws.moisture_at(HexCell(2, 2, 0)) < 100.0
         assert ws.moisture_at(HexCell(3, 2, 0)) > 0.0 or ws.moisture_at(HexCell(3, 1, 0)) > 0.0
@@ -95,6 +95,6 @@ class TestFlowBehavior:
             ws.slope_q[ws._col_idx(h.q, h.r)] = 1.0
 
         for _ in range(10):
-            FlowPhase().execute(ws, ws, TurnContext(tick=0, weather_seed=0))
+            FlowPhase().execute(ws, TurnContext(tick=0, weather_seed=0))
 
         assert np.all(ws.moisture >= -1e-12)

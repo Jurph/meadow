@@ -15,7 +15,8 @@ from meadow.plant import Plant, PlantPopulation
 from meadow.plant_graph import GrowthTip, PlantGraph, SegmentType
 from meadow.resources import RESOURCE_EPSILON, PlantBalanceSheet, ResourceVector
 from meadow.tropisms import rank_growth_candidates
-from meadow.world import PhaseResult, TurnContext, WorldMutator, WorldView
+from meadow.world import PhaseResult, TurnContext, WorldView
+from meadow.world_state import WorldState
 
 
 def _in_branching_zone(tip: GrowthTip, plant: Plant) -> bool:
@@ -311,16 +312,12 @@ def _photosynthesize(
 class GrowthPhase:
     """Photosynthesize, allocate assimilate, and construct organs."""
 
-    def __init__(self, population: PlantPopulation, grid: HexGrid) -> None:
+    name = PhaseName.GROWTH
+
+    def __init__(self, population: PlantPopulation) -> None:
         self._pop = population
-        self._grid = grid
 
-    @property
-    def name(self) -> PhaseName:
-        return PhaseName.GROWTH
-
-    def execute(self, view: WorldView, mutator: WorldMutator, ctx: TurnContext) -> PhaseResult:
-        del mutator
+    def execute(self, world: WorldState, ctx: TurnContext) -> PhaseResult:
         rng = random.Random(ctx.weather_seed + ctx.tick)
         total_potential = 0.0
         total_assimilate = 0.0
@@ -329,19 +326,13 @@ class GrowthPhase:
 
         for plant in self._pop:
             sheet = plant.balance_sheet_for_tick(ctx.tick)
-            potential, actual = _photosynthesize(plant, view, sheet)
+            potential, actual = _photosynthesize(plant, world, sheet)
             total_potential += potential
             total_assimilate += actual
 
             if plant.body is not None:
                 _fund_assimilate_allocation(plant)
-                spent = _grow_tips(
-                    plant,
-                    view,
-                    self._grid,
-                    rng,
-                    sheet,
-                )
+                spent = _grow_tips(plant, world, world.grid, rng, sheet)
                 total_spent = total_spent + spent
                 total_organs += sum(sheet.organs_constructed.values())
             sheet.close(plant.reserves.snapshot())

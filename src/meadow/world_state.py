@@ -1,6 +1,6 @@
 """Concrete world state backed by numpy arrays.
 
-Implements both WorldView (reads) and WorldMutator (writes).
+Implements WorldView (reads) plus the writes phases apply.
 Arrays are flat, indexed by (q * grid.height + r).
 Z is accepted in signatures but ignored for now (2D projection).
 """
@@ -46,7 +46,7 @@ class WorldState:
         v = int(self._occupants[self._col_idx(col.q, col.r)])
         return None if v == _NO_OCCUPANT else v
 
-    # --- WorldMutator ---
+    # --- Writes ---
 
     def apply_flow_delta(self, h: HexCell, moisture_delta: float, nutrient_delta: float) -> None:
         i = self._col_idx(h.q, h.r)
