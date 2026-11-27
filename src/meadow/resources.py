@@ -85,6 +85,9 @@ class ResourcePool:
         return True
 
 
+ALLOCATION_CATEGORIES = ("root", "leaf", "stem", "reproduce")
+
+
 @dataclass(slots=True)
 class AssimilateAllocation:
     """Persistent assimilate budgets for competing construction strategies."""
@@ -98,12 +101,8 @@ class AssimilateAllocation:
         self._validate()
 
     def _validate(self) -> None:
-        for category, amount in (
-            ("root", self.root),
-            ("leaf", self.leaf),
-            ("stem", self.stem),
-            ("reproduce", self.reproduce),
-        ):
+        for category in ALLOCATION_CATEGORIES:
+            amount = getattr(self, category)
             if not isfinite(amount) or amount < 0.0:
                 raise ValueError(f"{category} allocation must be non-negative finite, got {amount}")
 
@@ -112,42 +111,27 @@ class AssimilateAllocation:
         return self.root + self.leaf + self.stem + self.reproduce
 
     def credit(self, amounts: Mapping[str, float]) -> None:
-        expected = {"root", "leaf", "stem", "reproduce"}
-        if set(amounts) != expected:
-            raise ValueError(f"allocation must contain exactly {sorted(expected)}")
+        if set(amounts) != set(ALLOCATION_CATEGORIES):
+            raise ValueError(f"allocation must contain exactly {sorted(ALLOCATION_CATEGORIES)}")
         for category, amount in amounts.items():
             if not isfinite(amount) or amount < 0.0:
                 raise ValueError(f"{category} allocation must be non-negative finite, got {amount}")
-        self.root += amounts["root"]
-        self.leaf += amounts["leaf"]
-        self.stem += amounts["stem"]
-        self.reproduce += amounts["reproduce"]
+        for category in ALLOCATION_CATEGORIES:
+            setattr(self, category, getattr(self, category) + amounts[category])
         self._validate()
 
     def available(self, category: str) -> float:
-        if category == "root":
-            return self.root
-        if category == "leaf":
-            return self.leaf
-        if category == "stem":
-            return self.stem
-        if category == "reproduce":
-            return self.reproduce
-        raise ValueError(f"unknown allocation category {category!r}")
+        if category not in ALLOCATION_CATEGORIES:
+            raise ValueError(f"unknown allocation category {category!r}")
+        return float(getattr(self, category))
 
     def try_spend(self, category: str, amount: float) -> bool:
         if not isfinite(amount) or amount < 0.0:
             raise ValueError(f"allocation spend must be non-negative finite, got {amount}")
-        if self.available(category) + RESOURCE_EPSILON < amount:
+        available = self.available(category)
+        if available + RESOURCE_EPSILON < amount:
             return False
-        if category == "root":
-            self.root = max(0.0, self.root - amount)
-        elif category == "leaf":
-            self.leaf = max(0.0, self.leaf - amount)
-        elif category == "stem":
-            self.stem = max(0.0, self.stem - amount)
-        else:
-            self.reproduce = max(0.0, self.reproduce - amount)
+        setattr(self, category, max(0.0, available - amount))
         return True
 
 
