@@ -60,10 +60,12 @@ Generate the deterministic ten-tick renderer snapshot:
 uv run meadow simulate --width 7 --height 7 --ticks 10 --seed 42 --output data/demo-snapshot.json
 ```
 
-Then point PowerShell at any Godot 4.6+ executable and launch the project:
+Then launch the project with any Godot 4.6+ console executable. On Windows,
+`winget install GodotEngine.GodotEngine` installs one; without admin rights winget can't add
+`godot` to `PATH`, so call it by path:
 
 ```powershell
-$env:GODOT_BIN = "C:\path\to\Godot_v4.6.3-stable_win64_console.exe"
+$env:GODOT_BIN = "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\godot_console.exe"
 & $env:GODOT_BIN --path .
 ```
 
