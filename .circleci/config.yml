@@ -7,17 +7,13 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Install dependencies
+          name: Install dependencies from uv.lock
           command: |
-            python -m venv .venv
-            . .venv/bin/activate
-            pip install --upgrade pip
-            pip install -e . --group dev
+            pip install uv
+            uv sync --locked
       - run:
           name: Run tests with coverage
-          command: |
-            . .venv/bin/activate
-            pytest --cov=src/meadow --cov-report=xml
+          command: uv run pytest --cov=src/meadow --cov-report=xml
       - run:
           name: Upload coverage to Codecov
           command: |
@@ -25,20 +21,15 @@ jobs:
               echo "CODECOV_TOKEN is not set; skipping Codecov upload."
               exit 0
             fi
-            . .venv/bin/activate
-            pip install codecov-cli
-            codecovcli do-upload --file coverage.xml
+            uvx --from codecov-cli codecovcli do-upload --file coverage.xml
       - run:
           name: Run Ruff
           command: |
-            . .venv/bin/activate
-            ruff check .
-            ruff format --check .
+            uv run ruff check
+            uv run ruff format --check
       - run:
           name: Run mypy
-          command: |
-            . .venv/bin/activate
-            mypy src
+          command: uv run mypy src
 
 workflows:
   main:
